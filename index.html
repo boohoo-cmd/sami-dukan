@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sami Dukan</title>
+<meta name="claude:search" content="Demo of a small shop app for Ugandan kiosks. The shopkeeper taps item tiles to sell, chooses cash or credit, and keeps a running balance for each customer who buys on credit. Looks like a mobile money app with big buttons. Also known as a duka credit ledger or small POS.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ee;--card:#fff;--ink:#16221f;--mute:#5d6f69;--line:#d7dfda;--brand:#0b5d57;--on:#fff;--sign:#f2b705;--owe:#b3402a;--ok:#1d7a4a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101816;--card:#18231f;--ink:#e8f0ec;--mute:#93a79f;--line:#2a3a35;--brand:#2fa79b;--on:#06201c;--owe:#ee8a74;--ok:#5ccf93;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101816;--card:#18231f;--ink:#e8f0ec;--mute:#93a79f;--line:#2a3a35;--brand:#2fa79b;--on:#06201c;--owe:#ee8a74;--ok:#5ccf93;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Bricolage Grotesque",system-ui,sans-serif;max-width:480px;margin-inline:auto;min-height:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--brand);z-index:30}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--brand);color:var(--on);padding:14px 16px 16px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:15px;font-weight:700;opacity:.85}
+.big{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:2px 0 8px}
+.stats{display:flex;gap:18px;font-size:13px}
+.stats b{display:block;font-size:16px}
+main{padding:16px 14px 190px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{position:relative;background:var(--card);border-radius:14px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;gap:2px;align-items:center;min-height:98px;box-shadow:0 0 0 1.5px var(--line) inset}
+.tile:active{transform:scale(.96)}
+.tile .em{font-size:26px;line-height:1.1}
+.tile b{font-size:13px;line-height:1.15}
+.tile small{color:var(--mute);font-size:12px}
+.tile small i{font-style:normal;opacity:.8}
+.tile .qty{position:absolute;top:-6px;right:-4px;background:var(--sign);color:#2b2100;border-radius:99px;padding:1px 8px;font-weight:800;font-size:14px}
+.tile.oth{background:transparent;box-shadow:0 0 0 2px var(--brand) inset;color:var(--brand);justify-content:center}
+.row{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:14px;padding:13px 14px;margin-bottom:8px;width:100%;text-align:left;box-shadow:0 0 0 1.5px var(--line) inset}
+.row b{font-size:17px}
+.owe{color:var(--owe);font-weight:800}
+.clear{color:var(--ok);font-weight:700}
+.mute{color:var(--mute);font-size:13px}
+input{width:100%;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;font-size:17px}
+.f{display:flex;gap:8px;margin:8px 0}
+.btn{background:var(--brand);color:var(--on);border-radius:14px;padding:14px;font-weight:700;font-size:17px;width:100%}
+.btn.alt{background:var(--card);color:var(--brand);box-shadow:0 0 0 2px var(--brand) inset}
+.btn.sign{background:var(--sign);color:#2b2100}
+.chip{background:var(--card);box-shadow:0 0 0 1.5px var(--line) inset;border-radius:99px;padding:8px 13px;font-weight:700;white-space:nowrap}
+.bar{position:fixed;left:50%;transform:translateX(-50%);width:min(480px,100%);bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:0 14px;z-index:25}
+nav{position:fixed;left:50%;transform:translateX(-50%);width:min(480px,100%);bottom:0;z-index:26;background:var(--card);display:flex;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;padding:12px 4px 11px;color:var(--mute);font-weight:700;font-size:13px}
+nav button span{display:block;font-size:20px}
+nav button.on{color:var(--brand);box-shadow:0 -3px 0 var(--brand) inset}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:none;align-items:flex-end;justify-content:center}
+#sheet.open{display:flex}
+.panel{background:var(--bg);width:min(480px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.panel h2{margin:0 0 4px;font-size:22px}
+.line{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.line .n{flex:1}
+.step{width:38px;height:38px;border-radius:50%;background:var(--card);box-shadow:0 0 0 2px var(--line) inset;font-size:20px;font-weight:800}
+.hist{font-size:14px;display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:60;transition:transform .25s;font-weight:700;max-width:92%;text-align:center}
+#toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Sami Dukan</h1>
+  <div class="big" id="hTotal">UGX 0</div>
+  <div class="stats"><div>Cash<b id="hCash"></b></div><div>On credit<b id="hCred"></b></div><div>Paid back<b id="hPay"></b></div></div>
+</header>
+<main id="main"></main>
+<div class="bar" id="bar"></div>
+<nav id="nav"></nav>
+<div id="sheet"><div class="panel" id="panel"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=n=>String(Math.round(n*10)/10);
+const KEY='sami-dukan-demo-v1';
+const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const I=(id,e,n,u,p,s)=>({id,e,n,u,p,s:s||1});
+const base={
+ items:[
+  I('sug','🍬','Sugar','kg',4500,.5),I('ric','🍚','Rice','kg',4200,.5),I('pos','🌽','Posho','kg',2800,.5),I('bea','🫘','Beans','kg',3500,.5),
+  I('oil','🛢️','Cooking oil','litre',9000,.5),I('oic','🥄','Oil (cup)','cup',1000),I('sal','🧂','Salt','packet',1000),I('br5','🍞','Bread 500g','loaf',3500),
+  I('br1','🍞','Bread 1kg','loaf',6500),I('mlk','🥛','Milk 500ml','packet',1500),I('egg','🥚','Eggs','piece',500),I('tea','🍵','Tea leaves','sachet',500),
+  I('roy','🍲','Royco','sachet',500),I('mar','🧈','Margarine','sachet',500),I('soa','🧼','Laundry soap','bar',4000),I('wsh','🫧','Washing powder','sachet',1000),
+  I('pas','🪥','Toothpaste','tube',3500),I('tis','🧻','Toilet paper','roll',1000),I('mat','🔥','Matches','box',500),I('can','🕯️','Candle','piece',500),
+  I('sod','🥤','Soda 300ml','bottle',1500),I('wat','💧','Water 500ml','bottle',1000),I('bis','🍪','Biscuits','pack',500),I('swt','🍭','Sweets','piece',100),
+  I('tom','🍅','Tomatoes','heap',1000),I('oni','🧅','Onions','heap',1000),I('a1','📱','Airtime 1,000','top-up',1000),I('a5','📱','Airtime 5,000','top-up',5000),
+  I('exb','📓','Exercise book','piece',1500),I('pad','🩸','Sanitary pads','pack',3000)
+ ],
+ cust:[
+  {id:1,name:'Mama Brenda',h:[{d:'8 Dec',k:'c',a:24500,t:'Sugar, rice, oil'},{d:'11 Dec',k:'p',a:10000,t:'Payment'},{d:'12 Dec',k:'c',a:4000,t:'Bread, milk'}]},
+  {id:2,name:'Mzee Kato',h:[{d:'1 Dec',k:'c',a:52000,t:'Posho, beans, salt'},{d:'9 Dec',k:'p',a:10000,t:'Payment'}]},
+  {id:3,name:'Sarah (next door)',h:[{d:'12 Dec',k:'c',a:7500,t:'Eggs, tea leaves'}]},
+  {id:4,name:'Ronald (boda)',h:[{d:'10 Dec',k:'c',a:12000,t:'Airtime, soda'}]},
+  {id:5,name:'Auntie Grace',h:[{d:'5 Dec',k:'c',a:15000,t:'Soap, washing powder'},{d:'12 Dec',k:'p',a:15000,t:'Payment'}]}
+ ],
+ day:{cash:38500,credit:12000,pay:5000},next:6
+};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.items)S=JSON.parse(JSON.stringify(base));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let tab='sell',cart={},other=[],sheet=null;
+const bal=c=>c.h.reduce((t,x)=>t+(x.k==='c'?x.a:-x.a),0);
+const item=id=>S.items.find(i=>i.id===id);
+const lines=()=>Object.keys(cart).map(id=>{const i=item(id);return{id,n:i.n,q:cart[id],a:Math.round(i.p*cart[id]),s:i.s}}).concat(other.map((o,k)=>({id:'o'+k,n:o.n,q:o.q,a:Math.round(o.p*o.q),s:1,o:1})));
+const total=()=>lines().reduce((t,l)=>t+l.a,0);
+const count=()=>lines().length;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+function sellV(){
+ return '<div class="grid">'+S.items.map(i=>`<button class="tile" data-act="add" data-id="${i.id}"><span class="em">${i.e}</span><b>${esc(i.n)}</b><small>${fmt(i.p)}<i> / ${esc(i.u)}</i></small>${cart[i.id]?`<span class="qty">${q(cart[i.id])}</span>`:''}</button>`).join('')+'<button class="tile oth" data-act="other"><span class="em">＋</span><b>Other item</b><small>Not on the list</small></button></div>';
+}
+function custV(){
+ const owed=S.cust.reduce((t,c)=>t+Math.max(0,bal(c)),0);
+ const sorted=S.cust.slice().sort((a,b)=>bal(b)-bal(a));
+ return `<div class="mute" style="margin:0 2px 8px">Total owed to you</div><div class="big owe" style="margin:0 2px 12px">UGX ${fmt(owed)}</div><input id="cs" placeholder="Search a customer" autocomplete="off"><div style="height:10px"></div>`+sorted.map(c=>{const b=bal(c);return `<button class="row" data-act="cust" data-id="${c.id}" data-n="${esc(c.name.toLowerCase())}"><b>${esc(c.name)}</b>${b>0?`<span class="owe">${fmt(b)}</span>`:'<span class="clear">Cleared</span>'}</button>`}).join('')+'<button class="btn alt" data-act="newc" style="margin-top:6px">Add customer</button>';
+}
+function priceV(){
+ return '<div class="mute" style="margin:0 2px 10px">Change a price here and the Sell screen updates straight away.</div>'+S.items.map(i=>`<div class="row" style="cursor:default"><div><b>${i.e} ${esc(i.n)}</b><div class="mute">per ${esc(i.u)}</div></div><input style="width:118px;text-align:right" inputmode="numeric" data-act="price" data-id="${i.id}" value="${i.p}"></div>`).join('');
+}
+function head(){
+ const d=S.day;$('#hTotal').textContent='UGX '+fmt(d.cash+d.credit);
+ $('#hCash').textContent=fmt(d.cash);$('#hCred').textContent=fmt(d.credit);$('#hPay').textContent=fmt(d.pay);
+}
+function navR(){
+ const t=[['sell','🛒','Sell'],['cust','📒','Customers'],['price','🏷️','Prices']];
+ $('#nav').innerHTML=t.map(x=>`<button data-act="tab" data-id="${x[0]}" class="${tab===x[0]?'on':''}"><span>${x[1]}</span>${x[2]}</button>`).join('');
+}
+function barR(){
+ const b=$('#bar');
+ b.innerHTML=(tab==='sell'&&count())?`<button class="btn sign" data-act="review">Review sale · ${count()} item${count()>1?'s':''} · UGX ${fmt(total())}</button>`:'';
+}
+function render(){
+ $('#main').innerHTML=tab==='sell'?sellV():tab==='cust'?custV():priceV();
+ head();navR();barR();panelR();
+}
+function open(s){sheet=s;panelR()}
+function close(){sheet=null;panelR()}
+function panelR(){
+ const sh=$('#sheet'),p=$('#panel');
+ if(!sheet){sh.classList.remove('open');return}
+ sh.classList.add('open');
+ const s=sheet;
+ if(s.t==='cart'){
+  const L=lines();
+  p.innerHTML=`<h2>Review sale</h2>`+(L.length?L.map(l=>`<div class="line"><div class="n"><b>${esc(l.n)}</b><div class="mute">UGX ${fmt(l.a)}</div></div><button class="step" data-act="dec" data-id="${l.id}">−</button><b style="min-width:30px;text-align:center">${q(l.q)}</b><button class="step" data-act="inc" data-id="${l.id}">+</button></div>`).join(''):'<p class="mute">Nothing in this sale yet.</p>')+
+  `<div class="row" style="margin:12px 0"><b>Total</b><b>UGX ${fmt(total())}</b></div><div class="f"><button class="btn" data-act="cash">Paid cash</button><button class="btn sign" data-act="topick">On credit</button></div><button class="btn alt" data-act="close">Keep selling</button>`;
+ }else if(s.t==='other'){
+  p.innerHTML=`<h2>Other item</h2><p class="mute">For anything not on the tiles.</p><input id="on" placeholder="Item name"><div class="f"><input id="op" inputmode="numeric" placeholder="Price"><input id="oq" inputmode="decimal" placeholder="Qty" value="1"></div><button class="btn" data-act="addother">Add to sale</button><div style="height:8px"></div><button class="btn alt" data-act="close">Cancel</button>`;
+ }else if(s.t==='pick'){
+  p.innerHTML=`<h2>Who is taking it on credit?</h2><p class="mute">UGX ${fmt(total())}</p>`+S.cust.map(c=>`<button class="row" data-act="credit" data-id="${c.id}"><b>${esc(c.name)}</b><span class="${bal(c)>0?'owe':'clear'}">${bal(c)>0?fmt(bal(c)):'Cleared'}</span></button>`).join('')+`<div class="f"><input id="nn" placeholder="New customer name"><button class="chip" data-act="creditnew">Add</button></div><button class="btn alt" data-act="close">Back</button>`;
+ }else if(s.t==='newc'){
+  p.innerHTML=`<h2>New customer</h2><input id="nn" placeholder="Name"><div style="height:10px"></div><button class="btn" data-act="savec">Save customer</button><div style="height:8px"></div><button class="btn alt" data-act="close">Cancel</button>`;
+ }else if(s.t==='cust'){
+  const c=S.cust.find(x=>x.id===s.id),b=bal(c);
+  p.innerHTML=`<h2>${esc(c.name)}</h2><div class="big ${b>0?'owe':'clear'}" style="margin:2px 0 10px">${b>0?'Owes UGX '+fmt(b):'Cleared'}</div>
+  <input id="pa" inputmode="numeric" placeholder="Amount paid"><div class="f">${b>0?`<button class="chip" data-act="payall">Full ${fmt(b)}</button>`:''}</div><button class="btn" data-act="pay">Record payment</button>
+  <div class="mute" style="margin:16px 0 4px">Add credit without items</div><div class="f"><input id="ca" inputmode="numeric" placeholder="Amount"><input id="cn" placeholder="Note"></div><button class="btn alt" data-act="addcred">Add to balance</button>
+  <div class="mute" style="margin:16px 0 2px">History</div>`+c.h.slice().reverse().map(x=>`<div class="hist"><span>${esc(x.d)} · ${esc(x.t)}</span><b class="${x.k==='c'?'owe':'clear'}">${x.k==='c'?'+':'−'}${fmt(x.a)}</b></div>`).join('')+`<div style="height:10px"></div><button class="btn alt" data-act="close">Close</button>`;
+ }
+}
+function finish(kind,cid){
+ const t=total(),note=lines().map(l=>l.n).join(', ');
+ if(kind==='cash'){S.day.cash+=t;toast('Cash sale saved · UGX '+fmt(t))}
+ else{const c=S.cust.find(x=>x.id===cid);c.h.push({d:today(),k:'c',a:t,t:note});S.day.credit+=t;toast('UGX '+fmt(t)+' added to '+c.name)}
+ cart={};other=[];sheet=null;save();render();
+}
+function change(id,dir){
+ if(id[0]==='o'&&!(id in cart)){const k=+id.slice(1),o=other[k];o.q=Math.max(0,o.q+dir);if(!o.q)other.splice(k,1)}
+ else{const i=item(id);cart[id]=Math.max(0,(cart[id]||0)+dir*i.s);if(!cart[id])delete cart[id]}
+ if(!count())sheet=null;
+ render();
+}
+document.addEventListener('click',e=>{
+ if(e.target.id==='sheet'){close();return}
+ const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;
+ const a=b.dataset.act,id=b.dataset.id;
+ if(a==='tab'){tab=id;render();window.scrollTo(0,0)}
+ else if(a==='add'){cart[id]=(cart[id]||0)+item(id).s;render()}
+ else if(a==='other')open({t:'other'});
+ else if(a==='addother'){const n=$('#on').value.trim(),p=+$('#op').value,qq=+$('#oq').value||1;if(!n||!p){toast('Enter a name and a price');return}other.push({n,p,q:qq});sheet=null;render();toast(n+' added')}
+ else if(a==='review')open({t:'cart'});
+ else if(a==='inc')change(id,1);
+ else if(a==='dec')change(id,-1);
+ else if(a==='cash')finish('cash');
+ else if(a==='topick')open({t:'pick'});
+ else if(a==='credit')finish('credit',+id);
+ else if(a==='creditnew'){const n=$('#nn').value.trim();if(!n){toast('Enter a name');return}const c={id:S.next++,name:n,h:[]};S.cust.push(c);finish('credit',c.id)}
+ else if(a==='close')close();
+ else if(a==='cust')open({t:'cust',id:+id});
+ else if(a==='newc')open({t:'newc'});
+ else if(a==='savec'){const n=$('#nn').value.trim();if(!n){toast('Enter a name');return}S.cust.push({id:S.next++,name:n,h:[]});sheet=null;save();render();toast(n+' added')}
+ else if(a==='payall'||a==='pay'){
+  const c=S.cust.find(x=>x.id===sheet.id);const amt=a==='payall'?bal(c):+$('#pa').value;
+  if(!amt||amt<=0){toast('Enter the amount paid');return}
+  c.h.push({d:today(),k:'p',a:amt,t:'Payment'});S.day.pay+=amt;save();render();toast('Payment saved · UGX '+fmt(amt))
+ }
+ else if(a==='addcred'){
+  const c=S.cust.find(x=>x.id===sheet.id),amt=+$('#ca').value;if(!amt||amt<=0){toast('Enter the amount');return}
+  c.h.push({d:today(),k:'c',a:amt,t:$('#cn').value.trim()||'Goods on credit'});S.day.credit+=amt;save();render();toast('Added to '+c.name)
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.id==='cs'){const v=e.target.value.toLowerCase();document.querySelectorAll('.row[data-n]').forEach(r=>r.style.display=r.dataset.n.includes(v)?'':'none')}
+});
+document.addEventListener('change',e=>{
+ if(e.target.dataset.act==='price'){const p=+e.target.value;if(p>0){item(e.target.dataset.id).p=p;save();toast('Price updated')}}
+});
+render();
+</script>
+</body>
+</html>
